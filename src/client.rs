@@ -35,7 +35,7 @@ impl ChessApi {
     pub async fn get_titled_players(&self, title: api::Title) -> Result<Vec<String>> {
         get_titled_players(&self.config, title).await
     }
-    
+
     /// Get ratings, win/loss, and other stats about a player's game play, tactics, lessons and Puzzle Rush score.
     pub async fn get_player_stats(&self, username: &str) -> Result<api::PlayerStats> {
         get_player_stats(&self.config, username).await
@@ -54,6 +54,4 @@ impl ChessApi {
             .await
             .map(|resp| resp.games)
     }
-
-
 }

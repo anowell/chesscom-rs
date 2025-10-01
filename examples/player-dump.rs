@@ -1,4 +1,4 @@
-use chesscom::{ChessApi, api::ChessStats};
+use chesscom::{api::ChessStats, ChessApi};
 use chrono::{Duration, Utc};
 use std::{env, process};
 
@@ -23,9 +23,9 @@ async fn main() -> Result<()> {
     println!("Username: {}", profile.username);
     println!("Status: {}", profile.status);
     println!("Name: {}", profile.name.as_deref().unwrap_or("<Unknown>"));
-    println!("Joined: {}", profile.joined.date().format("%Y-%m-%d"));
+    println!("Joined: {}", profile.joined.date_naive().format("%Y-%m-%d"));
 
-    let time_since_online = Utc::today() - profile.last_online.date();
+    let time_since_online = Utc::now().date_naive() - profile.last_online.date_naive();
 
     if time_since_online < Duration::hours(1) {
         println!("Last Online: {} mins ago", time_since_online.num_minutes());
@@ -35,7 +35,7 @@ async fn main() -> Result<()> {
         println!("Last Online: {} days ago", time_since_online.num_days());
     }
 
-    let stats = chess_api.get_user_stats(&username).await?;
+    let stats = chess_api.get_player_stats(&username).await?;
     if let Some(stats) = stats.chess_daily {
         print_stats("Daily", &stats);
     }
