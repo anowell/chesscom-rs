@@ -2,6 +2,7 @@
 
 use reqwest;
 
+use crate::models;
 use crate::apis::ResponseContent;
 use super::{Error, configuration};
 
@@ -100,13 +101,35 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
 
 {{/vendorExtensions.x-group-parameters}}
 {{^vendorExtensions.x-group-parameters}}
-pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: &configuration::Configuration, {{#allParams}}{{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{#isString}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isString}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}{{/isContainer}}{{/isPrimitiveType}}{{{dataType}}}{{/isUuid}}{{/isString}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{^-last}}, {{/-last}}{{/allParams}}) -> Result<{{#supportMultipleResponses}}ResponseContent<{{{operationIdCamelCase}}}Success>{{/supportMultipleResponses}}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{#returnType}}{{{returnType}}}{{/returnType}}{{/supportMultipleResponses}}, Error<ApiError>> {
+pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(
+    configuration: &configuration::Configuration,
+    {{#allParams}}
+        {{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}
+        {{#isString}}
+            {{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}
+        {{/isString}}
+        {{#isUuid}}
+            {{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}
+        {{/isUuid}}
+        
+        {{^isString}}{{^isUuid}}
+            {{^isPrimitiveType}}{{^isContainer}}{{/isContainer}}{{/isPrimitiveType}}
+            crate::models::{{{dataType}}}    
+        {{/isUuid}}{{/isString}}
+        
+        {{^required}}>{{/required}}
+        
+        {{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}
+            
+        {{^-last}}, {{/-last}}
+    {{/allParams}}
+) -> Result<{{#supportMultipleResponses}}ResponseContent<{{{operationIdCamelCase}}}Success>{{/supportMultipleResponses}}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{#returnType}}{{{returnType}}}{{/returnType}}{{/supportMultipleResponses}}, Error<ApiError>> {
 {{/vendorExtensions.x-group-parameters}}
 
     let local_var_client = &configuration.client;
 
     let local_var_uri_str = format!("{}{{{path}}}", configuration.base_path{{#pathParams}}, {{{baseName}}}={{#isString}}crate::apis::urlencode({{/isString}}{{{paramName}}}{{^required}}.unwrap(){{/required}}{{#required}}{{#isNullable}}.unwrap(){{/isNullable}}{{/required}}{{#isArray}}.join(",").as_ref(){{/isArray}}{{#isString}}){{/isString}}{{/pathParams}});
-    let mut local_var_req_builder = local_var_client.{{{httpMethod}}}(local_var_uri_str.as_str());
+    let mut local_var_req_builder = local_var_client.{{{httpMethod.toLowerCase}}}(local_var_uri_str.as_str());
 
     {{#queryParams}}
     {{#required}}
